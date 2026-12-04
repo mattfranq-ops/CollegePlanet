@@ -8,6 +8,7 @@ import {
   type SavedRoleDoc,
   type UserProfileDoc,
 } from "@/types/roadmap";
+import { PROGRESS_COLLECTION } from "@/types/progress";
 
 /** Who is saving: the signed-in student from the session cookie. */
 export interface StudentRef {
@@ -120,12 +121,15 @@ export class SavedRoleRepository {
     return this.getSavedRoleOrThrow(userId, roleId);
   }
 
-  /** Removes a saved role. */
+  /** Removes a saved role and the roadmap progress tracked on it. */
   async removeSavedRole(userId: string, roleId: string): Promise<void> {
     const ref = this.savedRoleRef(userId, roleId);
     const snap = await ref.get();
     if (!snap.exists) throw new RepositoryError("not-found", "That saved role no longer exists.");
-    await ref.delete();
+    const batch = this.db.batch();
+    batch.delete(ref);
+    batch.delete(this.userRef(userId).collection(PROGRESS_COLLECTION).doc(roleId));
+    await batch.commit();
   }
 
   private async getSavedRoleOrThrow(userId: string, roleId: string): Promise<SavedRole> {

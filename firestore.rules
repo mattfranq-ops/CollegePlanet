@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// CollegePlanet Firestore rules (Sprint 2, login security collections added in Sprint 3).
+// CollegePlanet Firestore rules (Sprint 2; login security and roadmap progress added in Sprint 3).
 //
 // The Next.js server talks to Firestore with the Admin SDK, which is trusted and
 // skips these rules; it checks the signed session cookie before every read or
@@ -38,6 +38,16 @@ service cloud.firestore {
           && request.resource.data.targetTerm is string
           && request.resource.data.note is string
           && request.resource.data.note.size() <= 280;
+      }
+
+      // Roadmap items a student checked off for one saved role (progress tracker, Sprint 3).
+      match /roadmapProgress/{roleId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['roleId', 'checkedItems', 'updatedAt'])
+          && request.resource.data.roleId == roleId
+          && request.resource.data.checkedItems is list
+          && request.resource.data.checkedItems.size() <= 40;
       }
     }
 
