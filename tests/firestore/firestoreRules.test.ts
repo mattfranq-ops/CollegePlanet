@@ -83,4 +83,17 @@ describe("firestore.rules", () => {
       await assertFails(setDoc(doc(db, "captchaUsed/abc"), { usedAt: 1 }));
     }
   });
+
+  it("lets a student save only their own roadmap progress, in the right shape (progress tracker)", async () => {
+    const alice = env.authenticatedContext("alice").firestore();
+    const progress = (roleId: string, checkedItems: string[]) => ({ roleId, checkedItems, updatedAt: serverTimestamp() });
+    const ref = doc(alice, "users/alice/roadmapProgress/data-analyst");
+    await assertSucceeds(setDoc(ref, progress("data-analyst", ["cert:pl300"])));
+    await assertSucceeds(getDoc(ref));
+    await assertFails(setDoc(doc(alice, "users/bob/roadmapProgress/data-analyst"), progress("data-analyst", [])));
+    await assertFails(setDoc(doc(alice, "users/alice/roadmapProgress/ux-designer"), progress("data-analyst", [])));
+    await assertFails(setDoc(ref, { ...progress("data-analyst", []), percent: 100 }));
+    await assertFails(setDoc(ref, progress("data-analyst", Array.from({ length: 41 }, (_, i) => `x${i}`))));
+    await assertSucceeds(deleteDoc(ref));
+  });
 });
