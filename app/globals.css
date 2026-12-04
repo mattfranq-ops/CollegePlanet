@@ -53,3 +53,13 @@ button.secondary { background: var(--surface); color: var(--green); }
 .saved-form [aria-invalid="true"] { border-color: var(--error); }
 .counter { font-size: .75rem; color: var(--muted); justify-self: end; }
 .field-error { color: var(--error); font-size: .85rem; margin: 0; }
+
+/* Job listings (Sprint 3, issues #6 and #9) */
+.job-form { border-top: 0; padding-top: 0; max-width: 640px; }
+.job-form input { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.job-form .actions { display: flex; gap: 8px; }
+.job-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.apply-button { display: inline-block; padding: 10px 14px; border-radius: 8px; background: var(--green); color: #fff; font-weight: 600; text-decoration: none; }
+.skill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.skill-row input { flex: 1 1 200px; }
+.skill-row button { margin-top: 0; }

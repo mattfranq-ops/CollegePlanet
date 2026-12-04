@@ -120,7 +120,13 @@ tests/                     Jest tests
 - **GitHub Copilot** in VS Code was used during development.
 - **Figma MCP server** is configured in `.mcp.json` and `mcp.json` (`https://mcp.figma.com/mcp`) so Copilot can read the [Figma prototype](https://www.figma.com/proto/HyoVyU61fFMM1yVerqXVEF/College-Planet-Prototype).
 
+## Employer job listings (Sprint 3, issues #6 and #9)
+
+Employers sign in at http://localhost:3000/employer. Demo accounts (created by `npm run seed`): `bloomhealth` and `northstarlabs`, password `Roadmap-Ready-42!`.
+Students see the listings at `/dashboard/jobs`.
+
 ## AI Use Disclaimer
+* **Job listings (issues #6 and #9):** Claude (Anthropic) generated the initial code and tests for employer login, job posting and editing, and skill requirements.
 * ***Solution inquiry, and password inquiry** ClaudeAI was used while searching for examples and methods to implement the password complexity logic. Specifically with hints on how to ensure that, when two users have the same password, that it wouldn't cause any errors or bugs as the user experience flowed.
 
 

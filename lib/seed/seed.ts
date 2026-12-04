@@ -2,6 +2,7 @@ import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import { COLLECTIONS } from "@/types/roadmap";
 import { SECURITY_COLLECTIONS } from "@/types/auth";
 import { SEED_ACCOUNTS, SEED_PROFILES, SEED_ROLES } from "@/lib/seed/data";
+import { seedEmployers } from "@/lib/seed/employers";
 
 /**
  * Writes the role catalog, demo profiles and demo login accounts. Safe to run more than once:
@@ -26,6 +27,7 @@ export async function seedDatabase(db: Firestore): Promise<{ roles: number; prof
     batch.delete(db.collection(SECURITY_COLLECTIONS.loginAttempts).doc(username));
   }
   await batch.commit();
+  await seedEmployers(db);
 
   // createdAt is set only the first time a profile is seeded.
   for (const id of Object.keys(SEED_PROFILES)) {

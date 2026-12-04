@@ -40,6 +40,7 @@ export default async function DashboardPage() {
           <button type="submit" className="secondary">Log out</button>
         </form>
       </header>
+      <p><a href="/dashboard/jobs">Browse job listings →</a></p>
       <SavedRoles roles={roles} initialSavedRoles={savedRoles} loadError={loadError} />
     </main>
   );

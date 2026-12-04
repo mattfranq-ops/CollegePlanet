@@ -53,6 +53,17 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Job listings (Sprint 3, user story #6). Signed-in users can read them; only the
+    // server (Admin SDK) writes them, after checking which employer is signed in.
+    match /jobListings/{jobId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    // Employer password hashes: server only.
+    match /employers/{username} {
+      allow read, write: if false;
+    }
+
     // Deny anything not matched above.
     match /{document=**} {
       allow read, write: if false;

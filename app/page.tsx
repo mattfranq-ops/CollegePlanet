@@ -10,7 +10,10 @@ export default async function LoginPage() {
 
   return (
     <main className="login-page">
-      <CampusHero />
+      <div>
+        <CampusHero />
+        <p><a href="/employer">Employer sign in →</a></p>
+      </div>
       <LoginForm />
     </main>
   );
