@@ -89,3 +89,70 @@ button.small { padding: 6px 10px; font-size: .85rem; margin-top: 0; }
 .rules li.pass { color: var(--green); }
 .rules li.fail { color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Roadmap checklist and progress tracker (Sprint 3) */
+:root {
+  --progress: #1f9d55;
+  --regress: #d92d20;
+  --track: #e7eaf0;
+}
+.dashboard { padding-top: 56px; }
+.roadmap { flex-basis: 100%; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
+.roadmap summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+.roadmap-count { color: var(--muted); font-weight: 400; margin-left: 6px; }
+.roadmap-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; margin-top: 10px; }
+.roadmap-group { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; align-content: start; }
+.roadmap-group legend { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--gold); padding: 0; margin-bottom: 4px; }
+.roadmap-item { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; cursor: pointer; }
+.roadmap-item input { margin-top: 4px; accent-color: var(--green); width: 16px; height: 16px; flex: none; }
+.roadmap-item .item-detail { display: block; color: var(--muted); font-size: .78rem; }
+.roadmap-item.checked .item-label { color: var(--muted); }
+.roadmap-item.checked:not(.is-optional) .item-label { text-decoration: line-through; text-decoration-color: var(--green); }
+.roadmap-item.is-optional.checked .item-label { text-decoration: line-through; }
+
+.tracker { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 50; width: min(440px, calc(100vw - 32px)); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.tracker > * { pointer-events: auto; }
+.tracker-shade { display: grid; grid-template-rows: 0fr; width: 100%; transition: grid-template-rows .28s ease; }
+.tracker.open .tracker-shade { grid-template-rows: 1fr; }
+.tracker-shade > .tracker-box { overflow: hidden; min-height: 0; }
+.tracker-box { background: var(--surface); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; box-shadow: 0 12px 32px rgba(21, 35, 59, .16); padding: 0 18px; visibility: hidden; transition: padding .28s ease, visibility 0s .28s; }
+.tracker.open .tracker-box { padding: 16px 18px 14px; visibility: visible; transition: padding .28s ease, visibility 0s; max-height: min(70vh, 560px); overflow-y: auto; }
+.tracker-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.tracker-head .eyebrow { margin-bottom: 2px; }
+.tracker-role { font: inherit; font-weight: 700; font-size: 1rem; }
+select.tracker-role { border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; background: var(--surface); color: var(--ink); max-width: 260px; }
+.pin { margin: 0; padding: 6px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); color: var(--muted); border: 1px solid var(--line); transform: rotate(45deg); transition: transform .2s, color .2s, background .2s; }
+.pin:hover { color: var(--green); }
+.pin.on { background: var(--green); color: #fff; border-color: var(--green); transform: rotate(0deg); }
+.bar { position: relative; height: 14px; background: var(--track); border-radius: 7px; overflow: hidden; margin: 14px 0 6px; transition: box-shadow .3s; }
+.bar .fill { display: block; height: 100%; background: var(--gold); border-radius: 7px; transition: width .45s ease, background-color .2s; }
+.bar.flash-progress .fill { background: var(--progress); }
+.bar.flash-regress .fill { background: var(--regress); }
+.bar.flash-progress { box-shadow: 0 0 0 3px rgba(31, 157, 85, .28); }
+.bar.flash-regress { box-shadow: 0 0 0 3px rgba(217, 45, 32, .28); }
+.bar .glow { position: absolute; inset: 0; animation: bar-glow 1.6s ease-out forwards; }
+.bar.flash-progress .glow { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); }
+.bar.flash-regress .glow { background: rgba(217, 45, 32, .18); }
+@keyframes bar-glow { 0% { opacity: 1; transform: translateX(-60%); } 100% { opacity: 0; transform: translateX(60%); } }
+.bar-caption { margin: 0; font-size: .85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; }
+.bar-caption strong { color: var(--ink); }
+.change { margin-left: auto; font-weight: 700; font-size: .8rem; }
+.change.progress { color: var(--progress); }
+.change.regress { color: var(--regress); }
+.tracker-optional { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.tracker-optional h3 { margin: 0 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--gold); display: flex; justify-content: space-between; }
+.tracker-optional h3 span { text-transform: none; letter-spacing: 0; color: var(--muted); font-weight: 400; }
+.tracker-optional ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.tracker-optional label { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; cursor: pointer; }
+.tracker-optional input { margin-top: 4px; accent-color: var(--green); }
+.tracker-optional li.committed .item-label { color: var(--muted); }
+.tracker-tab { margin: 0; display: inline-flex; align-items: center; gap: 8px; padding: 5px 16px 7px; border-radius: 0 0 12px 12px; border: 1px solid var(--green); border-top: 0; background: var(--green); color: #fff; font-size: .85rem; box-shadow: 0 4px 12px rgba(21, 35, 59, .18); }
+.tracker-tab .tab-percent { background: rgba(255, 255, 255, .18); border-radius: 999px; padding: 0 8px; font-size: .8rem; }
+.tracker-tab .chevron { transition: transform .2s; }
+.tracker.open .tracker-tab .chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .tracker-shade, .tracker-box, .bar .fill, .pin, .tracker-tab .chevron { transition: none; }
+  .bar .glow { animation: none; }
+}
+.roadmap-group.optional { grid-column: 1 / -1; border-top: 1px dashed var(--line); padding-top: 8px; }
+.optional-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 20px; }

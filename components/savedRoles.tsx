@@ -3,12 +3,17 @@
 import { useState, type FormEvent } from "react";
 import { upcomingTerms, validateSaveRoleInput, validateUpdateSavedRoleInput, type FieldErrors } from "@/lib/roadmapValidation";
 import { NOTE_MAX_LENGTH, type CareerRole, type SavedRole } from "@/types/roadmap";
+import ProgressTracker from "@/components/progressTracker";
+import RoadmapChecklist from "@/components/roadmapChecklist";
+import { useRoadmapProgress, type ProgressMap } from "@/components/useRoadmapProgress";
 
 interface Props {
   roles: CareerRole[];
   initialSavedRoles: SavedRole[];
   /** Set when the dashboard could not load data from Firestore. */
   loadError?: string;
+  /** Checked roadmap items per saved role (progress tracker). */
+  initialProgress?: ProgressMap;
 }
 
 type ApiResult = { ok: boolean; error?: string; fieldErrors?: FieldErrors; savedRole?: SavedRole };
@@ -28,7 +33,7 @@ async function send(url: string, method: string, body?: unknown): Promise<ApiRes
 }
 
 /** User story #3: save target roles so the student can come back to them. */
-export default function SavedRoles({ roles, initialSavedRoles, loadError }: Props) {
+export default function SavedRoles({ roles, initialSavedRoles, loadError, initialProgress }: Props) {
   const terms = upcomingTerms();
   const [savedRoles, setSavedRoles] = useState(initialSavedRoles);
   const [roleId, setRoleId] = useState("");
@@ -39,6 +44,7 @@ export default function SavedRoles({ roles, initialSavedRoles, loadError }: Prop
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
+  const tracker = useRoadmapProgress(initialProgress);
 
   const savedIds = new Set(savedRoles.map((r) => r.roleId));
   const available = roles.filter((r) => !savedIds.has(r.id));
@@ -100,16 +106,18 @@ export default function SavedRoles({ roles, initialSavedRoles, loadError }: Prop
       return;
     }
     setSavedRoles((list) => list.filter((r) => r.roleId !== saved.roleId));
+    tracker.forgetRole(saved.roleId);
     setError(null);
     setStatus(`Removed ${saved.roleTitle}.`);
   }
 
   return (
     <section className="card saved-roles" aria-labelledby="saved-roles-heading">
+      <ProgressTracker savedRoles={savedRoles} progress={tracker.progress} pulse={tracker.pulse} onChange={tracker.setChecked} />
       <h2 id="saved-roles-heading">Your target roles</h2>
-      <p className="muted">Save the careers you are aiming for and the term you want to qualify by. They stay here every time you log in.</p>
+      <p className="muted">Save the careers you are aiming for and the term you want to qualify by. They stay here every time you log in. Check off roadmap steps as you finish them.</p>
 
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {(error || tracker.error) && <p className="form-error" role="alert">{error ?? tracker.error}</p>}
       {status && <p className="form-status" role="status">{status}</p>}
 
       {savedRoles.length === 0 ? (
@@ -134,6 +142,12 @@ export default function SavedRoles({ roles, initialSavedRoles, loadError }: Prop
                     Remove
                   </button>
                 </div>
+                <RoadmapChecklist
+                  roleId={saved.roleId}
+                  roleTitle={saved.roleTitle}
+                  checkedItems={tracker.progress[saved.roleId]?.checkedItems ?? []}
+                  onChange={tracker.setChecked}
+                />
               </li>
             ),
           )}
