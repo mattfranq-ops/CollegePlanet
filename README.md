@@ -8,6 +8,8 @@ CollegePlanet helps UNC Charlotte students organize and track their academic pro
 
 **Sprint 3 Features:** Security features (Securing credentials, password policies, login brute-force prevent) and employer job posting and skill requirement editing ([Issue #6](https://github.com/SumiranJ/CollegePlanet/issues/6)). Login security design and test steps: [docs/security.md](docs/security.md).
 
+**Sprint 3 feature:** Roadmap progress tracker: a checkbox on every roadmap item, saved per student in Firestore, and a tab at the top of the dashboard that drops down a progress bar (flashes green for progress, red for an undone step), a pin to keep it open, and the role's optional items. Details: [docs/progress-tracker.md](docs/progress-tracker.md).
+
 ## Tech stack
 
 - [Next.js 15](https://nextjs.org/) (App Router) with React 19 and TypeScript
@@ -59,7 +61,7 @@ npm test          # starts a temporary Firestore emulator and runs every suite
 npm run lint
 ```
 
-Expected result: `Test Suites: 11 passed` and `Tests: 88 passed`, then `No ESLint warnings or errors`. If `npm run emulators` is already running, use `npm run test:jest` instead.
+Expected result: `Test Suites: 15 passed` and `Tests: 121 passed`, then `No ESLint warnings or errors`. If `npm run emulators` is already running, use `npm run test:jest` instead.
 
 | Test file | What it checks |
 | --- | --- |
@@ -73,6 +75,10 @@ Expected result: `Test Suites: 11 passed` and `Tests: 88 passed`, then `No ESLin
 | `tests/firestore/loginSecurity.test.ts` | Sprint 3 lockout (fake clock), CAPTCHA right/wrong/replayed/expired/tampered, duplicate accounts |
 | `tests/firestore/signupApi.test.ts` | `POST /api/auth/signup` (400, 201, 409) and `GET /api/captcha` |
 | `tests/signupForm.test.tsx` | The sign-up form: password checklist, field errors, CAPTCHA, success |
+| `tests/progress/roadmapProgress.test.ts` | Progress tracker: roadmap items, percent math, checkbox input validation |
+| `tests/firestore/progressRepository.test.ts` | Progress tracker against the emulator: save, uncheck, persistence, per-student, refusals, cleanup when a role is removed |
+| `tests/firestore/progressApi.test.ts` | `/api/progress` routes: 200, 400, 404, 401 |
+| `tests/progressTracker.test.tsx` | The tab and drop-down box: hover, pin, green/red flash, auto drop-down, crossed-out optional items, undo on failure |
 | `tests/auth.test.ts` | Input validation rules, correct and incorrect credentials, signed sessions (including a tampered token), and the `POST /api/auth/login` responses (200 with cookie, 401, 400) |
 
 ## Test it by hand
@@ -83,6 +89,7 @@ Expected result: `Test Suites: 11 passed` and `Tests: 88 passed`, then `No ESLin
 4. Click **Log out**. You return to the login page.
 5. Visit http://localhost:3000/dashboard while logged out. You are sent back to the login page.
 6. Sprint 3: sign up, get a math CAPTCHA after 3 wrong passwords, and a 15-minute pause after 5. Steps in [docs/security.md](docs/security.md#test-it-by-hand).
+7. Progress tracker: check roadmap items, hover the **Progress** tab, pin the box. Steps in [docs/progress-tracker.md](docs/progress-tracker.md#test-it-by-hand).
 
 ## How login works
 
@@ -104,10 +111,14 @@ app/
   api/auth/uncc/route.ts   GET: UNCC SSO placeholder (501)
   api/auth/signup/route.ts POST: create account with a CollegePlanet-only password
   api/captcha/route.ts     GET: new math CAPTCHA image + signed token
+  api/progress/            GET progress; PUT /api/progress/{roleId} checks or unchecks an item
 components/
   loginForm.tsx            Client-side login form (CAPTCHA, lockout countdown)
   signupForm.tsx           Sign-up form; passwordChecklist.tsx, captchaField.tsx
   campusHero.tsx           Login page heading
+  roadmapChecklist.tsx     Checkbox list for one saved role's roadmap
+  progressTracker.tsx      Top tab + drop-down box: progress bar, pin, Optional list
+  useRoadmapProgress.ts    Checkbox state, saving, green/red pulse
 lib/
   auth.ts                  Credential check with lockout and CAPTCHA
   security/                Password policy, login limiter, math CAPTCHA
@@ -115,13 +126,15 @@ lib/
   validation.ts            Shared form validation rules
   session.ts               Create and verify signed session cookies
   firebase/admin.ts        Firestore Admin SDK client (server only)
-  repositories/            Data access: SavedRoleRepository, RoleCatalogRepository, AccountRepository
+  repositories/            Data access: SavedRoleRepository, RoleCatalogRepository, AccountRepository, ProgressRepository
   roadmapValidation.ts     Saved-role validation shared by form and server
+  roadmap/                 Roadmap items per role and progress math
   seed/                    Seed data and seeding function
 app/api/saved-roles/       GET/POST and PATCH/DELETE saved roles
 components/savedRoles.tsx  Dashboard "Your target roles" card
 types/auth.ts              Shared types
 types/roadmap.ts           Firestore document models
+types/progress.ts          Roadmap items and progress models
 scripts/                   seed.ts, emulators.mjs
 firestore.rules            Security rules
 docs/                      Database setup, login security, AI design review, UML, release notes

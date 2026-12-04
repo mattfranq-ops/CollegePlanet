@@ -1,0 +1,44 @@
+@startuml sequence-check-roadmap-item
+title Progress tracker: student checks a roadmap item (saved in Firestore)
+autonumber
+skinparam shadowing false
+actor Student
+participant "RoadmapChecklist /\nProgressTracker (UI)" as UI
+participant "useRoadmapProgress\n(browser state)" as Hook
+participant "PUT /api/progress/{roleId}" as API
+participant "ProgressRepository" as Repo
+database "Firestore" as DB
+
+Student -> UI : tick or untick a checkbox
+UI -> Hook : setChecked(roleId, itemId, checked)
+Hook -> Hook : update the list right away
+Hook -> UI : pulse {direction: progress | regress}
+UI -> UI : drop the box down for 2.5 s,\nflash bar green (progress) or red (regress)
+UI --> Student : new percent, optional item crossed out
+Hook -> API : PUT {itemId, checked}\n(cookie: cp_session)
+API -> API : studentFromRequest() verifies signed session
+alt no valid session
+  API --> Hook : 401 "Your session ended. Log in again."
+else signed in
+  API -> Repo : setItemChecked(uid, roleId, body)
+  Repo -> Repo : validateCheckInput(): known role,\nitem on that roadmap, checked is boolean
+  alt bad item or body
+    Repo --> API : RepositoryError invalid-input
+    API --> Hook : 400 {error}
+  else valid
+    Repo -> DB : runTransaction: get users/{uid}/savedRoles/{roleId}\nand users/{uid}/roadmapProgress/{roleId}
+    alt role not saved
+      Repo --> API : RepositoryError not-found
+      API --> Hook : 404 "Save this role before tracking progress on it."
+    else OK
+      Repo -> DB : set roadmapProgress/{roleId}\n{roleId, checkedItems, updatedAt}
+      Repo --> API : RoadmapProgress
+      API --> Hook : 200 {ok, progress}
+      Hook -> UI : keep the saved list
+    end
+  end
+end
+alt request failed
+  Hook -> UI : undo the checkmark, show error
+end
+@enduml

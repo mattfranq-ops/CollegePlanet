@@ -1,0 +1,65 @@
+@startuml class-progress-tracker
+title Progress tracker classes
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+!pragma layout smetana
+hide empty members
+
+class SavedRoles <<React component>> {
+  initialProgress: ProgressMap
+}
+class ProgressTracker <<React component>> {
+  hovered, pinned, peeking: boolean
+  +togglePin()
+}
+class RoadmapChecklist <<React component>> {
+  roleId, checkedItems
+}
+class "useRoadmapProgress()" as Hook <<hook>> {
+  progress: ProgressMap
+  pulse: ProgressPulse
+  +setChecked(roleId, itemId, checked)
+  +forgetRole(roleId)
+}
+class ProgressRepository {
+  +listProgress(userId): Map<roleId, RoadmapProgress>
+  +getProgress(userId, roleId): RoadmapProgress
+  +setItemChecked(userId, roleId, input): RoadmapProgress
+  +deleteProgress(userId, roleId)
+}
+class SavedRoleRepository {
+  +removeSavedRole(userId, roleId)
+}
+class "roadmapItems" as Items <<module>> {
+  +roadmapFor(roleId): RoleRoadmap
+  +isRoadmapItem(roleId, itemId): boolean
+}
+class "progress" as Progress <<module>> {
+  +summarizeProgress(roleId, checked): ProgressSummary
+  +applyCheck(list, itemId, checked): string[]
+  +validateCheckInput(roleId, input)
+}
+class RoadmapItem {
+  id: string
+  kind: course | certification | milestone | club
+  label: string
+  optional: boolean
+}
+class RoadmapProgressDoc <<Firestore users/{uid}/roadmapProgress/{roleId}>> {
+  roleId: string
+  checkedItems: string[]
+  updatedAt: Timestamp
+}
+
+SavedRoles *-- ProgressTracker
+SavedRoles *-- "0..*" RoadmapChecklist
+SavedRoles ..> Hook
+Hook ..> Progress
+ProgressTracker ..> Progress
+RoadmapChecklist ..> Items
+Hook ..> ProgressRepository : PUT /api/progress/{roleId}
+ProgressRepository ..> Progress
+ProgressRepository --> RoadmapProgressDoc : reads / writes
+SavedRoleRepository ..> RoadmapProgressDoc : deletes with the saved role
+Items "1" *-- "many" RoadmapItem
+@enduml
