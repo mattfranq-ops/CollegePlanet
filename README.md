@@ -2,9 +2,11 @@
 
 CollegePlanet helps UNC Charlotte students organize and track their academic progress in one place: pick a target career, see the courses, certifications and experience it takes, and follow a semester-by-semester roadmap.
 
-**Sprint 1 feature:** Student login ([issue #1](https://github.com/mattfranq-ops/CollegePlanet/issues/1)).
+**Sprint 1 Feature:** Student login ([Issue #1](https://github.com/mattfranq-ops/CollegePlanet/issues/1)).
 
-**Sprint 2 feature:** Save target roles to a Firestore database ([SumiranJ/CollegePlanet#3 Form Career Roadmap](https://github.com/SumiranJ/CollegePlanet/issues/3)). Setup: [docs/database-setup.md](docs/database-setup.md).
+**Sprint 2 Feature:** Save target roles to a Firestore database ([SumiranJ/CollegePlanet#3 Form Career Roadmap](https://github.com/SumiranJ/CollegePlanet/issues/3)). Setup: [docs/database-setup.md](docs/database-setup.md).
+
+**Sprint 3 Features:** Security features (Securing credentials, password policies, login brute-force prevent) and employer job posting and skill requirement editing ([Issue #6](https://github.com/SumiranJ/CollegePlanet/issues/6)).
 
 ## Tech stack
 
