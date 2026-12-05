@@ -1,7 +1,10 @@
 /**
  * @jest-environment node
  */
+import "@/tests/helpers/firestoreEmulator";
 import { authenticate, validateLoginInput } from "@/lib/auth";
+import { getDb } from "@/lib/firebase/admin";
+import { seedDatabase } from "@/lib/seed/seed";
 import { createSession, SESSION_COOKIE, verifySession } from "@/lib/session";
 import { POST } from "@/app/api/auth/login/route";
 
@@ -11,6 +14,10 @@ const loginRequest = (body: unknown) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+
+// The demo accounts live in Firestore since Sprint 3; seeding also clears their failed attempts.
+const DEMO_PASSWORD = "Roadmap-Ready-42!";
+beforeAll(() => seedDatabase(getDb()));
 
 describe("Issue #1: credential validation", () => {
   it.each([
@@ -24,15 +31,15 @@ describe("Issue #1: credential validation", () => {
   });
 
   it("accepts a correct username and password", async () => {
-    const result = await authenticate({ username: "jalvarez", password: "Password123!" });
+    const result = await authenticate({ username: "jalvarez", password: DEMO_PASSWORD });
     expect(result).toMatchObject({ ok: true, student: { username: "jalvarez", name: "Jordan Alvarez" } });
     expect(result.ok && "passwordHash" in result.student).toBe(false);
   });
 
   it("rejects a wrong password and an unknown user with the same message", async () => {
     const wrong = await authenticate({ username: "jalvarez", password: "WrongPassword1" });
-    const unknown = await authenticate({ username: "nobody", password: "Password123!" });
-    expect(wrong).toEqual({ ok: false, error: "Incorrect username or password.", status: 401 });
+    const unknown = await authenticate({ username: `nobody${Date.now()}`, password: DEMO_PASSWORD });
+    expect(wrong).toEqual({ ok: false, error: "Incorrect username or password.", status: 401, captchaRequired: false });
     expect(unknown).toEqual(wrong);
   });
 });
@@ -48,7 +55,7 @@ describe("Issue #1: sessions", () => {
 
 describe("Issue #1: POST /api/auth/login", () => {
   it("returns 200, a redirect to the dashboard and a session cookie on success", async () => {
-    const res = await POST(loginRequest({ username: "jalvarez", password: "Password123!" }));
+    const res = await POST(loginRequest({ username: "jalvarez", password: DEMO_PASSWORD }));
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ ok: true, redirectTo: "/dashboard" });
     expect(res.headers.get("set-cookie")).toContain(`${SESSION_COOKIE}=`);
@@ -58,7 +65,7 @@ describe("Issue #1: POST /api/auth/login", () => {
   it("returns 401 with an error message and no cookie on failure", async () => {
     const res = await POST(loginRequest({ username: "jalvarez", password: "WrongPassword1" }));
     expect(res.status).toBe(401);
-    expect(await res.json()).toEqual({ ok: false, error: "Incorrect username or password." });
+    expect(await res.json()).toEqual({ ok: false, error: "Incorrect username or password.", captchaRequired: false });
     expect(res.headers.get("set-cookie")).toBeNull();
   });
 

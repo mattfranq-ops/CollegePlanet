@@ -70,4 +70,17 @@ describe("firestore.rules", () => {
     await assertSucceeds(getDoc(doc(db, "roles/data-analyst")));
     await assertFails(setDoc(doc(db, "roles/data-analyst"), { title: "Hacked" }));
   });
+
+  it("blocks every client from login-security data, even the account's owner (Sprint 3)", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "accounts/alice"), { uid: "alice", passwordHash: "$2a$12$x" });
+      await setDoc(doc(ctx.firestore(), "loginAttempts/alice"), { failures: 1 });
+    });
+    for (const db of [env.authenticatedContext("alice").firestore(), env.unauthenticatedContext().firestore()]) {
+      await assertFails(getDoc(doc(db, "accounts/alice")));
+      await assertFails(setDoc(doc(db, "accounts/alice"), { passwordHash: "mine" }));
+      await assertFails(deleteDoc(doc(db, "loginAttempts/alice")));
+      await assertFails(setDoc(doc(db, "captchaUsed/abc"), { usedAt: 1 }));
+    }
+  });
 });
