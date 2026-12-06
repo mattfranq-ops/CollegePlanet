@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export default function EmployerLoginForm() {
@@ -43,6 +44,9 @@ export default function EmployerLoginForm() {
       <input id="employer-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       {error && <p className="form-error" role="alert">{error}</p>}
       <button type="submit" disabled={submitting}>{submitting ? "Signing in…" : "Log in"}</button>
+      <p className="form-footer">
+        New to CollegePlanet? <Link href="/employer/signup">Create an employer account</Link>
+      </p>
     </form>
   );
 }

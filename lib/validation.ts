@@ -48,3 +48,33 @@ export function validateSignupInput(input: Partial<SignupRequest>): SignupErrors
   if (!(input.captchaAnswer ?? "").trim()) errors.captchaAnswer = "Answer the math question.";
   return errors;
 }
+
+export type EmployerSignupField = "company" | "username" | "password" | "confirmPassword" | "captchaAnswer";
+export type EmployerSignupErrors = Partial<Record<EmployerSignupField, string>>;
+
+export interface EmployerSignupRequest {
+  company: string;
+  username: string;
+  password: string;
+  confirmPassword: string;
+  captchaToken: string;
+  captchaAnswer: string;
+}
+
+/** Checks the employer sign-up form. An empty object means it is valid. */
+export function validateEmployerSignupInput(input: Partial<EmployerSignupRequest>): EmployerSignupErrors {
+  const errors: EmployerSignupErrors = {};
+  const company = (input.company ?? "").trim();
+  const username = (input.username ?? "").trim();
+  const password = input.password ?? "";
+
+  if (company.length < 2 || company.length > 80) errors.company = "Enter your company name (2 to 80 characters).";
+  if (!USERNAME_PATTERN.test(username)) errors.username = "Usernames are 3 to 32 letters, numbers, dots, dashes or underscores.";
+
+  const passwordError = validateNewPassword(password, { username, name: company });
+  if (passwordError) errors.password = passwordError;
+  if (!input.confirmPassword) errors.confirmPassword = "Type your password again.";
+  else if (input.confirmPassword !== password) errors.confirmPassword = "The passwords don't match.";
+  if (!(input.captchaAnswer ?? "").trim()) errors.captchaAnswer = "Answer the math question.";
+  return errors;
+}
