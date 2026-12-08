@@ -1,0 +1,67 @@
+@startuml class-login-security
+title Sprint 3: login security classes
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+!pragma layout smetana
+hide empty members
+
+class AccountRepository {
+  +findByUsername(username): AccountDoc | null
+  +createAccount(input: NewAccount): PublicStudent
+}
+class LoginLimiter {
+  +check(username): LoginStatus
+  +recordFailure(username): LoginStatus
+  +recordSuccess(username): void
+}
+class CaptchaService {
+  +createChallenge(question?): CaptchaChallenge
+  +verify(token, answer): boolean
+}
+class "authenticate()" as Authenticate <<function>> {
+  lib/auth.ts
+}
+class "passwordPolicy" as Policy <<module>> {
+  +checkPasswordRules(password, ctx): PasswordRule[]
+  +validateNewPassword(password, ctx): string | null
+  +passwordStrength(password, ctx): 0..4
+}
+class AccountDoc <<Firestore accounts/{username}>> {
+  uid: string
+  username: string
+  email: string
+  name: string
+  major: string
+  passwordHash: string (bcrypt)
+  createdAt: number
+  passwordChangedAt: number
+}
+class LoginAttemptDoc <<Firestore loginAttempts/{username}>> {
+  failures: number
+  windowStart: number
+  lockedUntil: number
+  lockouts: number
+}
+class CaptchaUsedDoc <<Firestore captchaUsed/{challengeId}>> {
+  usedAt: number
+  expiresAt: Date
+}
+class LoginStatus {
+  locked: boolean
+  retryAfterSeconds: number
+  failures: number
+  attemptsLeft: number
+  captchaRequired: boolean
+}
+
+Authenticate --> LoginLimiter
+Authenticate --> CaptchaService
+Authenticate --> AccountRepository
+AccountRepository ..> AccountDoc : reads/writes
+LoginLimiter ..> LoginAttemptDoc : reads/writes
+LoginLimiter ..> LoginStatus : returns
+CaptchaService ..> CaptchaUsedDoc : writes
+"POST /api/auth/signup" ..> Policy : validateSignupInput()
+"POST /api/auth/signup" ..> CaptchaService
+"POST /api/auth/signup" ..> AccountRepository
+@enduml

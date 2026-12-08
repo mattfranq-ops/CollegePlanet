@@ -91,7 +91,7 @@ npm run seed
 npm run dev
 ```
 
-Open http://localhost:3000, log in as `jalvarez` / `Password123!`, and save a role under **Your target roles**. Open http://localhost:4000/firestore to see the document under `users/s1/savedRoles`.
+Open http://localhost:3000, log in as `jalvarez` / `Roadmap-Ready-42!` (Sprint 3 demo password), and save a role under **Your target roles**. Open http://localhost:4000/firestore to see the document under `users/s1/savedRoles`.
 
 ### 6. Tests and lint
 

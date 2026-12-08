@@ -1,0 +1,54 @@
+@startuml sequence-secure-login
+title Sprint 3: secure student login (lockout + CAPTCHA)
+autonumber
+skinparam shadowing false
+actor Student
+participant "LoginForm\n(+ CaptchaField)" as UI
+participant "POST /api/auth/login" as API
+participant "authenticate()\nlib/auth.ts" as Auth
+participant "LoginLimiter" as Lim
+participant "CaptchaService" as Cap
+participant "AccountRepository" as Acc
+database "Firestore" as DB
+
+Student -> UI : username, password (+ CAPTCHA answer if shown)
+UI -> UI : validateLoginInput()
+UI -> API : POST {username, password, captchaToken?, captchaAnswer?}
+API -> Auth : authenticate(input)
+Auth -> Lim : check(username)
+Lim -> DB : get loginAttempts/{username}
+alt locked (5 failures in 15 min)
+  Auth --> API : 429 + retryAfterSeconds
+  API --> UI : 429, Retry-After header
+  UI --> Student : "Try again in 15 minutes", button counts down
+else not locked
+  opt 3 or more recent failures
+    Auth -> Cap : verify(token, answer)
+    Cap -> Cap : check signature, expiry, HMAC of answer
+    Cap -> DB : create captchaUsed/{challengeId} (fails if reused)
+    alt missing or wrong answer
+      Auth --> API : 400 captchaRequired
+      API --> UI : 400
+      UI -> API : GET /api/captcha (new question)
+      UI --> Student : show new math image
+    end
+  end
+  Auth -> Acc : findByUsername(username)
+  Acc -> DB : get accounts/{username}
+  Auth -> Auth : bcrypt.compare(password, hash)\n(dummy hash if no such user)
+  alt wrong password or unknown user
+    Auth -> Lim : recordFailure(username)
+    Lim -> DB : transaction: failures + 1,\nlock when it reaches 5
+    alt this was the 5th failure
+      API --> UI : 429 locked
+    else
+      API --> UI : 401 "Incorrect username or password."\n(+ captchaRequired, attemptsLeft)
+    end
+  else correct
+    Auth -> Lim : recordSuccess(username)
+    Lim -> DB : delete loginAttempts/{username}
+    API --> UI : 200 + HTTP-only cp_session cookie
+    UI --> Student : go to /dashboard
+  end
+end
+@enduml
